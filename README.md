@@ -27,7 +27,7 @@ pip install --no-index --find-links wheels sdcreceipt sdcvalidator
 
 `requirements.lock` records the exact versions the wheelhouses were built from and tested with.
 
-**Not covered:** Intel Macs. `cryptography` 50 ships no x86_64 macOS wheel, and `sdcreceipt` 4.3.4 needs it. On an
+**Not covered:** Intel Macs. `cryptography` 51 ships no x86_64 macOS wheel, and `sdcreceipt` needs it. On an
 Intel Mac, install online (`pip install -r requirements.lock`, which builds from source) or use another machine.
 
 ## Run the specimen
@@ -85,11 +85,14 @@ issuer key (GHSA-gwhr-82j5-883w). `specimen/verify.sh` uses the new flags.
 ## Rebuilding the wheelhouse
 
 ```bash
-pip download --only-binary=:all: --python-version 3.13 --platform manylinux_2_28_x86_64 \
-    -d wheels sdcreceipt==4.3.4 sdcvalidator==4.6.1
+pip download --only-binary=:all: --no-deps --python-version 3.13 \
+    --platform manylinux_2_28_x86_64 --platform manylinux_2_17_x86_64 \
+    -d wheels -r requirements.lock
 ```
 
-Repeat per Python version and platform tag. The wheels are unmodified third-party and Axius releases from PyPI, each
+Repeat per Python version (3.11, 3.12, 3.13) and platform (`macosx_11_0_arm64` with the `universal2` tags, `win_amd64`).
+On Python 3.11, `pyshacl` also needs `importlib-metadata`, `lazy-importer` and `zipp`; the lock lists them with a
+`python_version < "3.12"` marker, and every wheelhouse carries them. The wheels are unmodified third-party and Axius releases from PyPI, each
 under its own license.
 
 ## License
